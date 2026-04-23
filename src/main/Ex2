@@ -1,0 +1,13 @@
+Phân tích: Hậu quả của việc thiếu Transaction
+Tại sao đơn hàng đổi trạng thái dù hoàn kho lỗi?
+Khi không có beginTransaction() và commit(), các lệnh thao tác với CSDL có thể được thực thi ngay
+lập tức (Auto-commit) hoặc được đẩy xuống CSDL khi session.close() được gọi.
+Nếu code chạy qua bước 1 (session.update(order)), nó đã ghi nhận thay đổi trong bộ nhớ. Khi bước
+2 lỗi (ví dụ order.getProductId() null gây ra NullPointerException), chương trình nhảy vào catch,
+bỏ qua lệnh cộng lại kho, nhưng thay đổi của đơn hàng trước đó vẫn không bị thu hồi (rollback).
+
+Thiệt hại cho kho hàng:
+Hệ thống hiển thị đơn hàng đã bị hủy (khách không lấy hàng nữa), nhưng số lượng tồn kho ảo trên
+phần mềm lại không được cộng trả lại.
+Hệ quả là kho hàng báo hết hàng ảo (mặc dù hàng thật trong kho vật lý vẫn còn). Công ty sẽ bị mất
+doanh thu vì không thể bán được món hàng đó cho người khác do hệ thống hiển thị "Out of stock".
